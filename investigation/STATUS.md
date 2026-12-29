@@ -5,3 +5,4 @@
 - Experiment C faithful: 3,090 routes from F1DB v2026.23.0; complete cold 6.63 s; Nift full render 3.80 s; real race-weekend incremental Nift 0.34 s; exact restoration; negative controls 5/5; report https://lab.nift.dev/sites/f1db/.
 - Reproduce: see README.md, docs/BENCHMARKS.md and scripts/; verification reports are in verification/ and benchmarks/.
 - Infrastructure: shared Linode deleted; total estimated campaign compute $0.79.
+- Round two (Operation 1.80): `tools/f1dbprep` Go preparation, vm-strict templates, optional-content true; complete cold 1.747 s median; Nift full render 0.779 s; no-change 77 ms; race-weekend incremental 1.104 s; clean equality and exact restoration verified; negative controls 5/5. Evidence: `benchmarks/r2-*`.

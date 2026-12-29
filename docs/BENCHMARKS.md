@@ -1,5 +1,23 @@
 # Benchmark summary — F1DB Historical Catalogue (faithful)
 
+## Round two (primary) — Operation 1.80 optimisation
+
+Host: Linode g8-dedicated-16-4 (4 dedicated vCPU, 16 GiB, us-sea), Nift v4.24.0.
+Dataset: authentic F1DB v2026.23.0 (85,397,843-byte JSON) and v2026.22.0 baseline, CC BY 4.0.
+
+- Complete cold publication **1.747 s median** (range 1.742-1.780 s; prepare 0.967 s + Nift 0.782 s), ~427 MiB peak RSS. Both faithful and agent complete cold publication beat the 1.80 s pit-stop target on the 4-vCPU G8 Linode.
+- Nift-only full render (VM-strict, 4 threads) **0.779 s median**, 22 MiB peak RSS. Template engines: legacy 3.68 s, vm 0.784 s, vm-strict 0.776 s, all byte-identical. VM-strict admitted all 3,090 pages (NIFT_TEMPLATE_STATS stat lines 3,090, no fallback).
+- Threads 1/2/4/8: 1.845/1.056/0.779/0.862 s (4 optimal). Complete no-change publication **77 ms** (cached prepare 10 ms + Nift no-op 67 ms).
+- Race weekend v2026.22.0 -> v2026.23.0: 203 changed contexts; staged prepare 0.912 s, incremental Nift 0.138 s, complete incremental 1.104 s, exact restoration 1.097 s; clean-build byte equality true; 3,175 files restored exactly.
+- Targeted forced single page 25.5 ms; content edit 89 ms; shared template edit 0.876 s; 25-context batch 94 ms. Output 3,176 files / 59.64 MB. Verify 3,090 routes, 0 broken links, negative controls 5/5 detected.
+- Go preparation: decode ~281 ms, context build ~286 ms, write/serialise remainder; page contexts/JSON metadata semantically equivalent to Python preparation and rendered HTML byte-identical for both faithful and agent templates.
+- Stretch targets not met: preparation 0.97 s vs <0.5 s; complete incremental ~1.10 s vs <1 s. Cold and no-change targets met (1.75 s < 1.80 s; 77 ms < 200 ms).
+
+Raw evidence: `benchmarks/r2-f1db.json`, `r2-incremental-*.json`, `r2-noop-complete.json`, `r2-verify-*.json`, `r2-negative-controls.json`.
+
+## Round one (historical archive)
+
+
 Linode g8-dedicated-16-4 (4 vCPU, 16 GiB, us-sea), Nift v4.24.0. Authentic F1DB release v2026.23.0 (85,397,843-byte JSON) and v2026.22.0 baseline, CC BY 4.0.
 
 - 3,090 routes: 77 seasons, 77 standings, 921 drivers, 187 constructors, 78 circuits, 54 Grands Prix, 1,172 races, 424 engines, 78 engine manufacturers, 9 tyre manufacturers, indexes, records, search. Dataset families: 27,797 race results, 27,214 qualifying, 612 sprint, 22,867 pit stops, 26,034 grid positions, 17,343 fastest laps.
