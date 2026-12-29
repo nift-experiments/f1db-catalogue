@@ -6,3 +6,4 @@
 - Reproduce: see README.md, docs/BENCHMARKS.md and scripts/; verification reports are in verification/ and benchmarks/.
 - Infrastructure: shared Linode deleted; total estimated campaign compute $0.79.
 - Round two (Operation 1.80): `tools/f1dbprep` Go preparation, vm-strict templates, optional-content true; complete cold 1.747 s median; Nift full render 0.779 s; no-change 77 ms; race-weekend incremental 1.104 s; clean equality and exact restoration verified; negative controls 5/5. Evidence: `benchmarks/r2-*`.
+- 8-vCPU scaling: faithful complete cold 1.358 s median (prepare 0.841 s + Nift 0.508 s), Nift 8-thread full render 0.494 s, verify clean; evidence benchmarks/r2-f1db-8vcpu.json.

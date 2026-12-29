@@ -11,6 +11,7 @@ Dataset: authentic F1DB v2026.23.0 (85,397,843-byte JSON) and v2026.22.0 baselin
 - Race weekend v2026.22.0 -> v2026.23.0: 203 changed contexts; staged prepare 0.912 s, incremental Nift 0.138 s, complete incremental 1.104 s, exact restoration 1.097 s; clean-build byte equality true; 3,175 files restored exactly.
 - Targeted forced single page 25.5 ms; content edit 89 ms; shared template edit 0.876 s; 25-context batch 94 ms. Output 3,176 files / 59.64 MB. Verify 3,090 routes, 0 broken links, negative controls 5/5 detected.
 - Go preparation: decode ~281 ms, context build ~286 ms, write/serialise remainder; page contexts/JSON metadata semantically equivalent to Python preparation and rendered HTML byte-identical for both faithful and agent templates.
+- Eight-vCPU G8 scaling (`g8-dedicated-32-8`, 8 dedicated vCPU, 32 GiB): faithful complete cold **1.358 s median** (range 1.337–1.376 s; prepare 0.841 s + Nift 0.508 s), no-change 89 ms, Nift full render threads 1/2/4/8 = 1.906/1.021/0.620/0.494 s; verify 3,090 routes, 0 issues. Evidence: `benchmarks/r2-f1db-8vcpu.json`.
 - Stretch targets not met: preparation 0.97 s vs <0.5 s; complete incremental ~1.10 s vs <1 s. Cold and no-change targets met (1.75 s < 1.80 s; 77 ms < 200 ms).
 
 Raw evidence: `benchmarks/r2-f1db.json`, `r2-incremental-*.json`, `r2-noop-complete.json`, `r2-verify-*.json`, `r2-negative-controls.json`.

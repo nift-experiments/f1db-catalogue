@@ -331,3 +331,4 @@ Prefer documented Nift behaviour and the existing project structure over guessin
 - Infrastructure: single shared Linode g8-dedicated-16-4 3.765 h, estimated $0.79 total; instance deleted and no campaign resources remain. Raw evidence: benchmarks/ and verification/.
 
 - Round two (Operation 1.80): compiled Go preparation tool `tools/f1dbprep` and Nift `template-engine: vm-strict` with `optional-content: true`; complete cold publication **1.747 s median**, Nift full render **0.779 s**, complete no-change **77 ms**, race-weekend incremental **1.104 s** with exact restoration and clean equality; negative controls 5/5; evidence in `benchmarks/r2-*` and `docs/BENCHMARKS.md`.
+- Eight-vCPU scaling: faithful complete cold 1.358 s median (prepare 0.841 s + Nift 0.508 s), 8-thread Nift full render 0.494 s; verify clean. Evidence benchmarks/r2-f1db-8vcpu.json.
