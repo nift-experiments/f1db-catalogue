@@ -1,0 +1,20 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <div class="page-head"><p class="eyebrow">Catalogue · Drivers</p><h1>Drivers</h1><p class="lede">All $[d.drivers.size()] drivers in the F1DB dataset, with nationality, career span and headline totals.</p><p><a class="btn ghost" href="/search/">Search drivers</a></p></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Driver</th><th>Abbr</th><th>Nationality</th><th>Active</th><th class="num">Titles</th><th class="num">Wins</th><th class="num">Podiums</th><th class="num">Starts</th><th class="num">Points</th></tr></thead>
+      <tbody>@for(r : d.drivers){<tr><td><a href="$[r.url]">$[html_escape(r.name)]</a></td><td class="meta">$[html_escape(r.abbreviation ?? "—")]</td><td>$[html_escape(r.nationality)]</td><td class="meta">$[html_escape(r.active_years)]</td><td class="num">$[r.championships]</td><td class="num">$[r.wins]</td><td class="num">$[r.podiums]</td><td class="num">$[r.starts]</td><td class="num">$[r.points]</td></tr>}</tbody>
+    </table></div>
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>

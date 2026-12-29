@@ -1,0 +1,20 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <div class="page-head"><p class="eyebrow">Catalogue · Circuits</p><h1>Circuits</h1><p class="lede">All $[d.circuits.size()] circuits in the F1DB dataset, with location, configuration and race history.</p></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Circuit</th><th>Location</th><th>Country</th><th>Type</th><th class="num">Length (km)</th><th class="num">Turns</th><th class="num">Races</th><th>Years</th></tr></thead>
+      <tbody>@for(r : d.circuits){<tr><td><a href="$[r.url]">$[html_escape(r.full_name)]</a></td><td>$[html_escape(r.place ?? "—")]</td><td>$[html_escape(r.country)]</td><td class="meta">$[html_escape(r.type)]</td><td class="num">$[r.length ?? "—"]</td><td class="num">$[r.turns ?? "—"]</td><td class="num">$[r.races]</td><td class="meta">$[r.first_year ?? "—"]–$[r.last_year ?? "—"]</td></tr>}</tbody>
+    </table></div>
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>

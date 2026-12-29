@@ -1,0 +1,25 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <div class="page-head"><p class="eyebrow">Catalogue · Seasons</p><h1>Seasons</h1><p class="lede">Every Formula One season in the F1DB dataset, with champions, calendars and final standings.</p></div>
+    <div class="grid cols-3">
+      @for(s : d.seasons){<article class="card">
+        <p class="eyebrow">$[s.races] race weekends</p>
+        <h3><a href="$[s.url]">$[s.year] season</a></h3>
+        <p class="meta">Drivers' champion: <strong style="color:var(--fg)">$[html_escape(s.champion ?? "n/a")]</strong></p>
+        <p class="meta">Constructors' champion: $[html_escape(s.constructor_champion ?? "n/a")]</p>
+        <p style="margin:10px 0 0"><a href="$[s.url]">Season overview →</a> · <a href="/standings/$[s.year]/">Standings →</a></p>
+      </article>}
+    </div>
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>

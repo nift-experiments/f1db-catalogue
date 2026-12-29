@@ -1,0 +1,71 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">@for(b : d.breadcrumbs){<a href="$[b.url]">$[html_escape(b.label)]</a><span class="sep">/</span>}</nav>
+    <div class="page-head">
+      <p class="eyebrow">Driver profile</p>
+      <h1>$[html_escape(d.driver.full_name)]</h1>
+      <p class="lede">$[html_escape(d.driver.nationality)]@if(d.driver.date_of_birth){ · Born $[html_escape(d.driver.date_of_birth)]}@if(d.driver.place_of_birth){ · $[html_escape(d.driver.place_of_birth)]}@if(d.driver.date_of_death){ · Died $[html_escape(d.driver.date_of_death)]}</p>
+      <div class="pill-row">
+        <span class="pill">Abbr <b>$[html_escape(d.driver.abbreviation ?? "—")]</b></span>
+        @if(d.championships.size() > 0){<span class="pill">Champion <b>@for(y : d.championships){$[y]@if(!loop.last){, }}</b></span>}
+        <span class="pill">Wins <b>$[d.stats.wins]</b></span>
+        <span class="pill">Podiums <b>$[d.stats.podiums]</b></span>
+        <span class="pill">Poles <b>$[d.stats.poles]</b></span>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <aside>
+        <div class="side-card">
+          <h3>Career statistics</h3>
+          <dl class="kv">
+            <dt>Championships</dt><dd>$[d.stats.championships]</dd>
+            <dt>Race wins</dt><dd>$[d.stats.wins]</dd>
+            <dt>Podiums</dt><dd>$[d.stats.podiums]</dd>
+            <dt>Pole positions</dt><dd>$[d.stats.poles]</dd>
+            <dt>Fastest laps</dt><dd>$[d.stats.fastest_laps]</dd>
+            <dt>Points</dt><dd>$[d.stats.points]</dd>
+            <dt>Race starts</dt><dd>$[d.stats.starts]</dd>
+            <dt>Entries</dt><dd>$[d.stats.entries]</dd>
+            <dt>Laps</dt><dd>$[d.stats.laps]</dd>
+            <dt>Sprint starts</dt><dd>$[d.stats.sprint_starts]</dd>
+            <dt>Sprint wins</dt><dd>$[d.stats.sprint_wins]</dd>
+            <dt>Driver of the Day</dt><dd>$[d.stats.driver_of_the_day]</dd>
+            <dt>Grand slams</dt><dd>$[d.stats.grand_slams]</dd>
+            <dt>Best championship</dt><dd>$[d.stats.best_championship_position ?? "—"]</dd>
+            <dt>Best race result</dt><dd>$[d.stats.best_race_result ?? "—"]</dd>
+            <dt>Best grid position</dt><dd>$[d.stats.best_grid_position ?? "—"]</dd>
+          </dl>
+        </div>
+        <div class="side-card" style="margin-top:14px">
+          <h3>Identity</h3>
+          <dl class="kv"><dt>Full name</dt><dd>$[html_escape(d.driver.full_name)]</dd><dt>Abbreviation</dt><dd>$[html_escape(d.driver.abbreviation ?? "—")]</dd><dt>Nationality</dt><dd>$[html_escape(d.driver.nationality)]</dd><dt>Country</dt><dd>$[html_escape(d.driver.country)]</dd></dl>
+        </div>
+      </aside>
+      <div>
+        <section class="block" style="padding-top:0">
+          <div class="section-head"><h2>Season history</h2><p>$[d.seasons.size()] seasons</p></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Season</th><th>Constructor(s)</th><th>Pos</th><th class="num">Starts</th><th class="num">Wins</th><th class="num">Podiums</th><th class="num">Poles</th><th class="num">Points</th></tr></thead>
+            <tbody>@for(s : d.seasons){<tr><td><a href="$[s.url]">$[s.year]</a></td><td class="wrap-cell">@for(c : s.constructors){$[html_escape(c)]@if(!loop.last){, }}</td><td class="pos">$[html_escape(s.position ?? "—")]</td><td class="num">$[s.starts]</td><td class="num">$[s.wins]</td><td class="num">$[s.podiums]</td><td class="num">$[s.poles]</td><td class="num">$[s.points]</td></tr>}</tbody>
+          </table></div>
+        </section>
+        <section class="block">
+          <div class="section-head"><h2>Race wins</h2><p>$[d.wins.size()] wins</p></div>
+          @if(d.wins.size() > 0){<div class="table-wrap"><table><thead><tr><th>Season</th><th>Round</th><th>Grand Prix</th><th>Circuit</th><th>Date</th></tr></thead>
+            <tbody>@for(w : d.wins){<tr><td>$[w.year]</td><td class="pos">$[w.round]</td><td><a href="$[w.url]">$[html_escape(w.grand_prix)]</a></td><td>$[html_escape(w.circuit)]</td><td>$[html_escape(w.date)]</td></tr>}</tbody></table></div>}else{<p class="note">No race wins are recorded for this driver in the dataset.</p>}
+        </section>
+      </div>
+    </div>
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>

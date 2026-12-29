@@ -1,0 +1,39 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">@for(b : d.breadcrumbs){<a href="$[b.url]">$[html_escape(b.label)]</a><span class="sep">/</span>}</nav>
+    <div class="page-head">
+      <p class="eyebrow">Grand Prix profile</p>
+      <h1>$[html_escape(d.grand_prix.full_name)]</h1>
+      <p class="lede">$[html_escape(d.grand_prix.country)] · $[d.stats.races] editions · $[d.stats.first_year ?? "—"]–$[d.stats.last_year ?? "—"]</p>
+      <div class="pill-row"><span class="pill">Editions <b>$[d.stats.races]</b></span><span class="pill">Years <b>$[d.stats.first_year ?? "—"]–$[d.stats.last_year ?? "—"]</b></span></div>
+    </div>
+    <div class="detail-grid">
+      <aside>
+        <div class="side-card"><h3>Most wins</h3><p class="meta">Drivers</p>@for(x : d.stats.most_wins_driver){<p style="margin:4px 0"><a href="$[x.url]">$[html_escape(x.name)]</a> <span class="meta">· $[x.wins]</span></p>}<p class="meta" style="margin-top:10px">Constructors</p>@for(x : d.stats.most_wins_constructor){<p style="margin:4px 0"><a href="$[x.url]">$[html_escape(x.name)]</a> <span class="meta">· $[x.wins]</span></p>}</div>
+      </aside>
+      <div>
+        <section class="block" style="padding-top:0">
+          <div class="section-head"><h2>Editions</h2><p>$[d.editions.size()] race weekends</p></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Season</th><th>Round</th><th>Circuit</th><th>Date</th><th>Winner</th><th>Constructor</th><th>Pole</th></tr></thead>
+            <tbody>@for(r : d.editions){<tr><td>$[r.year]</td><td class="pos">$[r.round]</td><td><a href="/circuits/$[r.circuit_id]/">$[html_escape(r.circuit)]</a></td><td>$[html_escape(r.date)]</td>
+            @if(r.winner){<td><a href="/drivers/$[r.winner.driver_id]/">$[html_escape(r.winner.driver)]</a></td><td><a href="/constructors/$[r.winner.constructor_id]/">$[html_escape(r.winner.constructor)]</a></td>}else{<td class="meta">—</td><td class="meta">—</td>}
+            @if(r.pole){<td><a href="/drivers/$[r.pole.driver_id]/">$[html_escape(r.pole.driver)]</a></td>}else{<td class="meta">—</td>}
+            </tr>}</tbody>
+          </table></div>
+        </section>
+      </div>
+    </div>
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>

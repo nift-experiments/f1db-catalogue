@@ -1,0 +1,20 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <div class="page-head"><p class="eyebrow">Catalogue · Engines</p><h1>Engines</h1><p class="lede">All $[d.engines.size()] engines in the F1DB dataset, with manufacturer, capacity, configuration and aspiration.</p><p><a href="/engine-manufacturers/">Engine manufacturers →</a></p></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Engine</th><th>Manufacturer</th><th class="num">Capacity (L)</th><th>Configuration</th><th>Aspiration</th></tr></thead>
+      <tbody>@for(r : d.engines){<tr><td><a href="$[r.url]">$[html_escape(r.full_name)]</a></td><td><a href="/engine-manufacturers/$[r.manufacturer_id]/">$[html_escape(r.manufacturer)]</a></td><td class="num">$[r.capacity ?? "—"]</td><td>$[html_escape(r.configuration ?? "—")]</td><td class="meta">$[html_escape(r.aspiration ?? "—")]</td></tr>}</tbody>
+    </table></div>
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>

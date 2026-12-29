@@ -1,0 +1,24 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <div class="page-head"><p class="eyebrow">Catalogue · Search</p><h1>Search</h1><p class="lede">Search $[d.entry_count] indexed entities: drivers, constructors, circuits, Grands Prix, seasons, engines and race weekends.</p></div>
+    <div class="search-box" role="search">
+      <label class="skip" for="search-input">Search the catalogue</label>
+      <input id="search-input" type="search" placeholder="Try “Verstappen”, “Monaco”, “1988”, “Ferrari”…" autocomplete="off">
+    </div>
+    <p id="search-status" class="note" role="status" aria-live="polite"></p>
+    <div id="search-results" class="search-results"></div>
+    <noscript><p class="note">Search requires JavaScript. You can browse via the navigation links above.</p></noscript>
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+<script src="/assets/search.js" defer></script>
+</body>
+</html>

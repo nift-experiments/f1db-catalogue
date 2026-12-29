@@ -1,0 +1,21 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <div class="page-head"><p class="eyebrow">Catalogue · Races</p><h1>Race weekends</h1><p class="lede">Every race weekend in the F1DB dataset, grouped by season.</p></div>
+    @for(s : d.seasons){<details class="accordion"@if(loop.index <= 3){ open}><summary>$[s.year] season · $[s.races.size()] races · <a href="$[s.url]">season overview</a></summary><div class="acc-body">
+      <div class="table-wrap"><table><thead><tr><th>Round</th><th>Grand Prix</th><th>Circuit</th><th>Date</th><th>Winner</th></tr></thead><tbody>
+      @for(r : s.races){<tr><td class="pos">$[r.round]</td><td><a href="$[r.url]">$[html_escape(r.grand_prix)]</a></td><td>$[html_escape(r.circuit)]</td><td>$[html_escape(r.date)]</td><td>@if(r.winner){<a href="/drivers/$[r.winner.driver_id]/">$[html_escape(r.winner.driver)]</a>}else{<span class="meta">Scheduled</span>}</td></tr>}
+      </tbody></table></div>
+    </div></details>}
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>

@@ -1,0 +1,36 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">@for(b : d.breadcrumbs){<a href="$[b.url]">$[html_escape(b.label)]</a><span class="sep">/</span>}</nav>
+    <div class="page-head">
+      <p class="eyebrow">Engine profile</p>
+      <h1>$[html_escape(d.engine.full_name)]</h1>
+      <p class="lede">Manufacturer: <a href="$[d.manufacturer_url]">$[html_escape(d.engine.manufacturer)]</a></p>
+      <div class="pill-row"><span class="pill">Capacity <b>$[d.engine.capacity ?? "—"] L</b></span><span class="pill">Configuration <b>$[html_escape(d.engine.configuration ?? "—")]</b></span><span class="pill">Aspiration <b>$[html_escape(d.engine.aspiration ?? "—")]</b></span></div>
+    </div>
+    <div class="detail-grid">
+      <aside>
+        <div class="side-card"><h3>Specifications</h3><dl class="kv"><dt>Engine ID</dt><dd>$[html_escape(d.engine.id)]</dd><dt>Name</dt><dd>$[html_escape(d.engine.name)]</dd><dt>Manufacturer</dt><dd><a href="$[d.manufacturer_url]">$[html_escape(d.engine.manufacturer)]</a></dd><dt>Capacity</dt><dd>$[d.engine.capacity ?? "—"] L</dd><dt>Configuration</dt><dd>$[html_escape(d.engine.configuration ?? "—")]</dd><dt>Aspiration</dt><dd>$[html_escape(d.engine.aspiration ?? "—")]</dd></dl></div>
+        <div class="side-card" style="margin-top:14px"><h3>Other engines by manufacturer</h3>
+        @if(d.sibling_engines.size() > 0){<ul class="inline-list">@for(e : d.sibling_engines){<li><a href="$[e.url]">$[html_escape(e.full_name)]</a></li>}</ul>}else{<p class="meta">No other engines recorded.</p>}</div>
+      </aside>
+      <div>
+        <section class="block" style="padding-top:0">
+          <div class="section-head"><h2>Manufacturer seasons</h2><p>$[d.manufacturer_seasons.size()] seasons</p></div>
+          @if(d.manufacturer_seasons.size() > 0){<div class="table-wrap"><table><thead><tr><th>Season</th><th>Pos</th><th class="num">Wins</th><th class="num">Points</th></tr></thead><tbody>
+          @for(s : d.manufacturer_seasons){<tr><td><a href="/seasons/$[s.year]/">$[s.year]</a></td><td class="pos">$[html_escape(s.position ?? "—")]</td><td class="num">$[s.wins]</td><td class="num">$[s.points]</td></tr>}</tbody></table></div>}else{<p class="note">No season statistics are recorded for this manufacturer.</p>}
+        </section>
+      </div>
+    </div>
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>

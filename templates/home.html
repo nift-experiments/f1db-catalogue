@@ -1,0 +1,100 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Original catalogue · F1DB $[html_escape(d.release ?? "current")] · $[d.years[0]]–$[d.years[1]]</p>
+        <h1>Every lap of history.<br><em>One open catalogue.</em></h1>
+        <p class="lede">$[html_escape(site.tagline)] Explore every season, race weekend, driver, constructor, circuit and engine from $[d.years[0]] to $[d.years[1]].</p>
+        <p><a class="btn" href="/seasons/">Browse seasons</a> <a class="btn ghost" href="/search/">Search the catalogue</a></p>
+        <p class="note">Data: F1DB $[html_escape(d.release ?? "current")] · CC BY 4.0 · Independent Nift experiment. No proprietary Formula One branding or media.</p>
+      </div>
+      <div class="stat-grid" aria-label="Catalogue record counts">
+        <div class="stat"><b>$[d.counts.seasons]</b><span>Seasons</span></div>
+        <div class="stat"><b>$[d.counts.races]</b><span>Race weekends</span></div>
+        <div class="stat"><b>$[d.counts.drivers]</b><span>Drivers</span></div>
+        <div class="stat"><b>$[d.counts.constructors]</b><span>Constructors</span></div>
+        <div class="stat"><b>$[d.counts.circuits]</b><span>Circuits</span></div>
+        <div class="stat"><b>$[d.counts.race_results]</b><span>Race results</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head"><div><h2>$[d.latest.year] season</h2><p>Latest season in this release</p></div><a href="$[d.latest.url]">Season overview →</a></div>
+      <div class="grid cols-3">
+        <div class="card">
+          <p class="eyebrow">Drivers' championship</p>
+          <p class="lede" style="font-size:16px"><strong>$[html_escape(d.latest.champion ?? "n/a")]</strong></p>
+          <div class="table-wrap"><table><thead><tr><th>Pos</th><th>Driver</th><th class="num">Pts</th></tr></thead><tbody>
+          @for(r : d.latest.driver_standings){<tr><td class="pos">$[r.position]</td><td><a href="$[r.url]">$[html_escape(r.driver)]</a>@if(r.championship_won){ <span class="badge hot">Champion</span>}</td><td class="num">$[r.points]</td></tr>}
+          </tbody></table></div>
+        </div>
+        <div class="card">
+          <p class="eyebrow">Constructors' championship</p>
+          <p class="lede" style="font-size:16px"><strong>$[html_escape(d.latest.constructor_champion ?? "n/a")]</strong></p>
+          <div class="table-wrap"><table><thead><tr><th>Pos</th><th>Constructor</th><th class="num">Pts</th></tr></thead><tbody>
+          @for(r : d.latest.constructor_standings){<tr><td class="pos">$[r.position]</td><td><a href="$[r.url]">$[html_escape(r.constructor)]</a> <span class="meta">$[html_escape(r.engine)]</span></td><td class="num">$[r.points]</td></tr>}
+          </tbody></table></div>
+        </div>
+        <div class="card">
+          <p class="eyebrow">$[d.latest.year] calendar</p>
+          <p class="meta">$[d.latest_races.size()] scheduled race weekends</p>
+          <ul style="margin:10px 0 0;padding-left:18px;font-size:13px">
+          @for(r : d.latest_races){<li><a href="$[r.url]">$[html_escape(r.grand_prix)]</a> <span class="meta">R$[r.round] · $[html_escape(r.date)]</span></li>}
+          </ul>
+          <p style="margin-top:12px"><a href="$[d.latest.standings_url]">Full standings →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head"><div><h2>All-time leaders</h2><p>Derived from F1DB career totals</p></div><a href="/records/">All records →</a></div>
+      <div class="grid cols-4">
+        @for(cat : d.driver_leaders){<div class="card"><h3>$[html_escape(cat.label)]</h3><div class="table-wrap"><table><tbody>
+        @for(r : cat.rows){<tr><td class="pos">$[loop.index + 1]</td><td><a href="$[r.url]">$[html_escape(r.name)]</a></td><td class="num">$[r.value]</td></tr>}
+        </tbody></table></div></div>}
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head"><div><h2>Recent race weekends</h2><p>Most recent classified races in this release</p></div><a href="/races/">All races →</a></div>
+      <div class="grid cols-4">
+        @for(r : d.recent_races){<article class="card"><p class="eyebrow">$[r.year] · Round $[r.round]</p><h3><a href="$[r.url]">$[html_escape(r.grand_prix)]</a></h3><p class="meta">$[html_escape(r.circuit)] · $[html_escape(r.date)]</p>
+        @if(r.winner){<p class="meta" style="margin-top:8px">Winner: <strong style="color:var(--fg)">$[html_escape(r.winner.driver)]</strong> · $[html_escape(r.winner.constructor)]</p>}else{<p class="meta" style="margin-top:8px">Scheduled</p>}</article>}
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head"><div><h2>Record families</h2><p>Complete inventory from the dataset</p></div></div>
+      <div class="grid cols-4">
+        <a class="card" href="/seasons/"><h3>Seasons</h3><p class="meta">$[d.counts.seasons] seasons · $[d.counts.races] races</p></a>
+        <a class="card" href="/drivers/"><h3>Drivers</h3><p class="meta">$[d.counts.drivers] drivers · $[d.counts.race_results] results</p></a>
+        <a class="card" href="/constructors/"><h3>Constructors</h3><p class="meta">$[d.counts.constructors] constructors · $[d.counts.chassis] chassis</p></a>
+        <a class="card" href="/circuits/"><h3>Circuits</h3><p class="meta">$[d.counts.circuits] circuits · $[d.counts.grands_prix] Grands Prix</p></a>
+        <a class="card" href="/engines/"><h3>Engines</h3><p class="meta">$[d.counts.engines] engines · $[d.counts.engine_manufacturers] manufacturers</p></a>
+        <a class="card" href="/races/"><h3>Race weekends</h3><p class="meta">$[d.counts.races] races · $[d.counts.race_results] results</p></a>
+        <a class="card" href="/grands-prix/"><h3>Grands Prix</h3><p class="meta">$[d.counts.grands_prix] Grands Prix · $[d.counts.qualifying_results] qualifying entries</p></a>
+        <a class="card" href="/search/"><h3>Search</h3><p class="meta">$[d.counts.pit_stops] pit stops · $[d.counts.sprint_results] sprint results</p></a>
+      </div>
+      <p class="note" style="margin-top:14px">Also included: $[d.counts.sprint_results] sprint results, $[d.counts.starting_grid_positions] grid positions, $[d.counts.fastest_laps] fastest laps, $[d.counts.driver_standings_entries] season driver standings entries, $[d.counts.constructor_standings_entries] season constructor standings entries, $[d.counts.tyre_manufacturers] tyre manufacturers, $[d.counts.entrants] entrants, $[d.counts.countries] countries and $[d.counts.continents] continents.</p>
+    </div>
+  </section>
+@content
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>

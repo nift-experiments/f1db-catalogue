@@ -1,0 +1,28 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <div class="page-head"><p class="eyebrow">Catalogue · Records</p><h1>All-time records</h1><p class="lede">Career leaderboards derived from F1DB $[html_escape(d.release ?? "current")] totals across drivers, constructors and engine manufacturers.</p></div>
+    <section class="block" style="padding-top:0">
+      <div class="section-head"><h2>Drivers</h2><p>Career records</p></div>
+      <div class="grid cols-3">@for(cat : d.driver_leaders){<div class="card"><h3>$[html_escape(cat.label)]</h3><div class="table-wrap"><table><tbody>@for(r : cat.rows){<tr><td class="pos">$[loop.index]</td><td><a href="$[r.url]">$[html_escape(r.name)]</a></td><td class="num">$[r.value]</td></tr>}</tbody></table></div></div>}</div>
+    </section>
+    <section class="block">
+      <div class="section-head"><h2>Constructors</h2><p>Career records</p></div>
+      <div class="grid cols-3">@for(cat : d.constructor_leaders){<div class="card"><h3>$[html_escape(cat.label)]</h3><div class="table-wrap"><table><tbody>@for(r : cat.rows){<tr><td class="pos">$[loop.index]</td><td><a href="$[r.url]">$[html_escape(r.name)]</a></td><td class="num">$[r.value]</td></tr>}</tbody></table></div></div>}</div>
+    </section>
+    <section class="block">
+      <div class="section-head"><h2>Engine manufacturers</h2><p>Career records</p></div>
+      <div class="grid cols-3">@for(cat : d.engine_leaders){<div class="card"><h3>$[html_escape(cat.label)]</h3><div class="table-wrap"><table><tbody>@for(r : cat.rows){<tr><td class="pos">$[loop.index]</td><td><a href="$[r.url]">$[html_escape(r.name)]</a></td><td class="num">$[r.value]</td></tr>}</tbody></table></div></div>}</div>
+    </section>
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>

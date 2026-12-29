@@ -1,0 +1,83 @@
+$[p := "generated/ctx/" + page.name.replace("/", "__") + ".json"]$[d := inject(p)]$[site := inject("generated/site.json")]<!doctype html>
+<html lang="en">
+<head>
+@input('templates/partials/head.html')
+</head>
+<body>
+@input('templates/partials/header.html')
+<main id="main">
+  <div class="wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">@for(b : d.breadcrumbs){<a href="$[b.url]">$[html_escape(b.label)]</a><span class="sep">/</span>}</nav>
+    <div class="page-head">
+      <p class="eyebrow">Round $[d.race.round] · $[d.race.year] · $[html_escape(d.race.date)]</p>
+      <h1>$[html_escape(d.race.official_name)]</h1>
+      <p class="lede"><a href="/circuits/$[d.race.circuit_id]/">$[html_escape(d.race.circuit)]</a>, $[html_escape(d.race.country)] · $[d.race.laps] laps · $[d.race.course_length ?? "—"] km · $[d.race.distance ?? "—"] km · $[d.race.turns] turns</p>
+      <div class="pill-row">
+        <a class="pill" href="/seasons/$[d.race.year]/">$[d.race.year] season</a>
+        <a class="pill" href="/grands-prix/$[d.race.grand_prix_id]/">$[html_escape(d.race.grand_prix)] history</a>
+        @if(d.race.has_sprint){<span class="pill">Sprint weekend</span>}
+        @if(d.race.qualifying_format){<span class="pill">Qualifying <b>$[html_escape(d.race.qualifying_format)]</b></span>}
+      </div>
+    </div>
+    @if(!d.race.has_results){<div class="card"><h2>No results published</h2><p class="note">This race weekend has no classified results in this F1DB release. It may be scheduled or not yet held in this release.</p></div>}
+
+    @if(d.results.size() > 0){<section class="block">
+      <div class="section-head"><h2>Race results</h2><p>$[d.results.size()] classified entries</p></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Pos</th><th>Driver</th><th>Constructor</th><th>Engine</th><th class="num">Laps</th><th>Time / gap</th><th class="num">Grid</th><th class="num">Pts</th><th>Notes</th></tr></thead>
+        <tbody>@for(r : d.results){<tr><td class="pos">$[html_escape(r.position)]</td><td><a href="$[r.url]">$[html_escape(r.driver)]</a></td><td><a href="/constructors/$[r.constructor_id]/">$[html_escape(r.constructor)]</a></td><td class="meta">$[html_escape(r.engine)]</td><td class="num">$[r.laps ?? "—"]</td><td>
+          @if(r.time){$[html_escape(r.time)]}else if(r.retired){<span class="meta">$[html_escape(r.retired)]</span>}else if(r.gap){$[html_escape(r.gap)]}else{<span class="meta">—</span>}
+        </td><td class="num">$[html_escape(r.grid ?? "—")]</td><td class="num">$[r.points ?? 0]</td><td>@if(r.fastest_lap){<span class="badge hot">Fastest lap</span>} @if(r.driver_of_the_day){<span class="badge hot">DOTD</span>} @if(r.grand_slam){<span class="badge">Grand slam</span>} @if(r.positions_gained && r.positions_gained > 0){<span class="badge">+$[r.positions_gained]</span>}</td></tr>}</tbody>
+      </table></div>
+    </section>}
+
+    @if(d.qualifying.size() > 0){<section class="block">
+      <div class="section-head"><h2>Qualifying</h2><p>$[d.qualifying.size()] entries</p></div>
+      <div class="table-wrap"><table><thead><tr><th>Pos</th><th>Driver</th><th>Constructor</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Time</th><th class="num">Laps</th></tr></thead>
+      <tbody>@for(r : d.qualifying){<tr><td class="pos">$[html_escape(r.position)]</td><td><a href="$[r.url]">$[html_escape(r.driver)]</a></td><td><a href="/constructors/$[r.constructor_id]/">$[html_escape(r.constructor)]</a></td><td class="meta">$[html_escape(r.q1 ?? "—")]</td><td class="meta">$[html_escape(r.q2 ?? "—")]</td><td class="meta">$[html_escape(r.q3 ?? "—")]</td><td>$[html_escape(r.time ?? "—")]</td><td class="num">$[r.laps ?? "—"]</td></tr>}</tbody></table></div>
+    </section>}
+
+    @if(d.sprint.size() > 0){<section class="block">
+      <div class="section-head"><h2>Sprint results</h2><p>$[d.sprint.size()] classified entries</p></div>
+      <div class="table-wrap"><table><thead><tr><th>Pos</th><th>Driver</th><th>Constructor</th><th class="num">Laps</th><th>Time / gap</th><th class="num">Pts</th></tr></thead>
+      <tbody>@for(r : d.sprint){<tr><td class="pos">$[html_escape(r.position)]</td><td><a href="$[r.url]">$[html_escape(r.driver)]</a></td><td><a href="/constructors/$[r.constructor_id]/">$[html_escape(r.constructor)]</a></td><td class="num">$[r.laps ?? "—"]</td><td>$[html_escape(r.time ?? r.gap ?? "—")]</td><td class="num">$[r.points ?? 0]</td></tr>}</tbody></table></div>
+    </section>}
+
+    <div class="grid cols-2">
+      @if(d.grid.size() > 0){<section class="block" style="padding-top:0">
+        <div class="section-head"><h2>Starting grid</h2><p>$[d.grid.size()] cars</p></div>
+        <div class="table-wrap"><table><thead><tr><th>Pos</th><th>Driver</th><th>Constructor</th><th>Qualifying</th><th>Time</th></tr></thead>
+        <tbody>@for(r : d.grid){<tr><td class="pos">$[html_escape(r.position)]</td><td><a href="$[r.url]">$[html_escape(r.driver)]</a></td><td>$[html_escape(r.constructor)]</td><td class="meta">$[html_escape(r.qualifying_position ?? "—")]</td><td>$[html_escape(r.time ?? "—")]$[r.penalty ?? ""]</td></tr>}</tbody></table></div>
+      </section>}
+      @if(d.fastest_laps.size() > 0){<section class="block" style="padding-top:0">
+        <div class="section-head"><h2>Fastest laps</h2><p>$[d.fastest_laps.size()] classified</p></div>
+        <div class="table-wrap"><table><thead><tr><th>Pos</th><th>Driver</th><th>Constructor</th><th class="num">Lap</th><th>Time</th><th>Gap</th></tr></thead>
+        <tbody>@for(r : d.fastest_laps){<tr><td class="pos">$[html_escape(r.position)]</td><td><a href="$[r.url]">$[html_escape(r.driver)]</a></td><td>$[html_escape(r.constructor)]</td><td class="num">$[r.lap]</td><td>$[html_escape(r.time ?? "—")]</td><td class="meta">$[html_escape(r.gap ?? "—")]</td></tr>}</tbody></table></div>
+      </section>}
+    </div>
+
+    @if(d.pit_stops.summary.total > 0){<section class="block">
+      <div class="section-head"><h2>Pit stops</h2><p>$[d.pit_stops.summary.total] recorded stops across $[d.pit_stops.summary.drivers] drivers</p></div>
+      <div class="pill-row">
+        <span class="pill">Total stops <b>$[d.pit_stops.summary.total]</b></span>
+        @if(d.pit_stops.summary.fastest){<span class="pill">Fastest stop <b>$[html_escape(d.pit_stops.summary.fastest.time)]s</b> · <a href="$[d.pit_stops.summary.fastest.url]">$[html_escape(d.pit_stops.summary.fastest.driver)]</a> · lap $[d.pit_stops.summary.fastest.lap]</span>}
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Driver</th><th>Constructor</th><th class="num">Stop</th><th class="num">Lap</th><th class="num">Duration (s)</th></tr></thead>
+      <tbody>@for(r : d.pit_stops.rows){<tr><td class="pos">$[loop.index]</td><td><a href="$[r.url]">$[html_escape(r.driver)]</a></td><td>$[html_escape(r.constructor)]</td><td class="num">$[r.stop]</td><td class="num">$[r.lap]</td><td class="num">$[html_escape(r.time)]</td></tr>}</tbody></table></div>
+    </section>}
+
+    @if(d.driver_standings.size() > 0){<section class="block">
+      <div class="section-head"><h2>Standings after this race</h2><p>$[d.driver_standings.size()] drivers · $[d.constructor_standings.size()] constructors</p></div>
+      <div class="grid cols-2">
+        <div class="table-wrap"><table><thead><tr><th>Pos</th><th>Driver</th><th class="num">Pts</th></tr></thead>
+        <tbody>@for(r : d.driver_standings){<tr><td class="pos">$[r.position]</td><td><a href="$[r.url]">$[html_escape(r.driver)]</a>@if(r.championship_won){ <span class="badge hot">Champion</span>}</td><td class="num">$[r.points]</td></tr>}</tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Pos</th><th>Constructor</th><th>Engine</th><th class="num">Pts</th></tr></thead>
+        <tbody>@for(r : d.constructor_standings){<tr><td class="pos">$[r.position]</td><td><a href="$[r.url]">$[html_escape(r.constructor)]</a>@if(r.championship_won){ <span class="badge hot">Champion</span>}</td><td class="meta">$[html_escape(r.engine)]</td><td class="num">$[r.points]</td></tr>}</tbody></table></div>
+      </div>
+    </section>}
+@content
+  </div>
+</main>
+@input('templates/partials/footer.html')
+</body>
+</html>
