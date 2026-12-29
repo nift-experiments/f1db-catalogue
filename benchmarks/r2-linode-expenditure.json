@@ -1,0 +1,45 @@
+{
+  "provider": "Linode",
+  "instances": [
+    {
+      "name": "f1r2",
+      "id": 115195789,
+      "label": "nift-f1-v424-f1r2-12291757",
+      "plan": "g8-dedicated-16-4",
+      "specs": {
+        "disk": 167936,
+        "memory": 16384,
+        "vcpus": 4,
+        "gpus": 0,
+        "transfer": 0,
+        "accelerated_devices": 0
+      },
+      "region": "us-sea",
+      "price_hour_usd": 0.21,
+      "created_utc": "2026-12-29T17:57:43.256677Z",
+      "deleted_utc": "2026-12-29T20:06:50.722086Z",
+      "billed_hours_estimate": 2.152,
+      "estimated_compute_usd": 0.45,
+      "volumes": []
+    },
+    {
+      "name": "f2",
+      "id": 115203954,
+      "label": "nift-f1-v424-f2-12291959",
+      "plan": "g8-dedicated-32-8",
+      "specs": {
+        "memory": 32768,
+        "vcpus": 8
+      },
+      "region": "us-sea",
+      "price_hour_usd": 0.42,
+      "estimated_hours": 0.1,
+      "estimated_compute_usd": 0.04,
+      "volumes": []
+    }
+  ],
+  "round_one_usd": 0.79,
+  "round_two_estimated_usd": 0.49,
+  "combined_estimated_usd": 1.28,
+  "notes": "Single round-two 4-vCPU instance reused across four projects plus brief 8-vCPU scaling instance; no block volumes; both deleted after evidence capture. Final billed invoice authoritative."
+}
