@@ -1,5 +1,12 @@
 # Benchmark summary — F1DB Historical Catalogue (faithful)
 
+## Verification tooling (current scripts)
+
+- `scripts/verify.py` derives expected values directly from the authentic F1DB v2026.23.0 JSON and checks all 3,090 pages: route/context parity, contexts and rendered HTML for every driver, constructor, circuit, Grand Prix, season, race, engine and manufacturer page, all 27,797 race results, 27,214 qualifying rows, 612 sprint rows, 22,867 pit stops, 26,034 grid positions, 17,343 fastest laps, driver and constructor standings, historical winners/poles/standings links, search entries, sitemap membership and exhaustive internal link/fragment targets. Numeric, null, tie and shared-car edge cases are handled conservatively; there is no row sampling.
+- Local verification: faithful 18.016 s including cross-variant comparison (single-repo about 10.3 s), agent 18.181 s including comparison (single-repo about 9.3 s). Both directions report 3,090/3,090 contexts semantically equal, 3,090/3,090 HTML pages semantically equivalent, 0 issues and 0 broken links/fragments.
+- `scripts/negative_controls.py` now covers 12 scenarios: missing page, broken link, broken fragment, race result/time, driver standings, constructor standings, qualifying lap time, historical winner relationship, search entry, sitemap entry, missing context and context data corruption. Local results: faithful 12/12 in 126.7 s, agent 12/12 in 109.0 s, exact restoration each time. Current receipts: `verification-report.json` and `verification/negative-controls.json`. The round-two benchmark receipt below records the earlier 5-scenario suite and is superseded for current script coverage.
+
+
 ## Round two (primary) — Operation 1.80 optimisation
 
 Host: Linode g8-dedicated-16-4 (4 dedicated vCPU, 16 GiB, us-sea), Nift v4.24.0.
@@ -28,3 +35,11 @@ Linode g8-dedicated-16-4 (4 vCPU, 16 GiB, us-sea), Nift v4.24.0. Authentic F1DB 
 - Race weekend: v2026.22.0 -> v2026.23.0 changed 203 contexts; incremental Nift 0.342 s; complete incremental 2.67 s; clean-build byte equality true; exact restoration 3,175 files. Search 3,000 entries, sitemap 3,090 URLs; 0 broken links; negative controls 5/5 detected. Axe 0 violations; Lighthouse 100 home, 98 accessibility driver page.
 - Neither complete cold (6.63 s) nor Nift full render (3.80 s) beats 1.80 s; driven by dataset preparation + 3,090 page parsing/writing, not template complexity.
 - Infrastructure: shared campaign instance, $0.79 total compute.
+
+## Round three
+
+- Complete cold (preparation + Nift VM-strict, search/sitemap emitted by preparation): median **0.988 s**, min 0.968 s, max 1.000 s; **5/5 runs under 1.00 s** on 8 dedicated vCPUs.
+- Preparation median 0.543 s; Nift median 0.449 s; no-change complete 71 ms.
+- Authentic race-weekend update v2026.22.0 → v2026.23.0: 203 contexts, complete 0.766 s, clean-build equivalence and exact restoration.
+- Exhaustive verification: 3,090 routes/contexts/HTML, 27,797 race results, 22,867 pit stops, 3,000 search entries, 0 broken links/fragments; 12/12 negative controls detected.
+- Evidence: benchmarks/r3-f1db.json, benchmarks/r3-incremental.json, verification/r3-verify.json, verification/negative-controls.json.
